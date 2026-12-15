@@ -20,6 +20,17 @@
       const mc = mediaCapsulas(d, [p + 'a', p + 'b'], av, 'Ponto ' + k);
       const pt = { k, caps: mc.caps, w: mc.w };
 
+      // material deste ponto (se em branco, usa o peso geral) e a água que ele já tem
+      const pmk = tem(d, p + '_pm') ? val(d, p + '_pm') : pm;
+      let pmsk = null, paguak = null;
+      if (pmk != null && hg.w != null) { pmsk = pmk / (1 + hg.w / 100); paguak = pmk - pmsk; }
+      pt.pms = pmsk;
+      if (pmsk != null && inc != null) pt.aguaPrev = pmsk * (k - 1) * inc / 100;   // água a colocar (g)
+      if (tem(d, p + '_agua')) {                                                  // água realmente colocada (g)
+        pt.aguaReal = val(d, p + '_agua');
+        if (pmsk != null) pt.wEsperada = (paguak + pt.aguaReal) / pmsk * 100;     // umidade esperada (%)
+      }
+
       // cilindro: peso e volume vazios repetem os do ponto 1
       const pc = tem(d, p + '_pc') ? val(d, p + '_pc') : (tem(d, 'p1_pc') ? val(d, 'p1_pc') : null);
       const vol = tem(d, p + '_vol') ? val(d, p + '_vol') : (tem(d, 'p1_vol') ? val(d, 'p1_vol') : null);
@@ -32,12 +43,12 @@
         pt.gu = pt.solo / vol;                                    // massa específica úmida (g/cm³)
         if (pt.w != null) pt.gd = pt.gu * 100 / (100 + pt.w);     // massa específica seca (g/cm³)
       }
-      if (pms != null && pt.w != null) {
-        pt.aguaTotal = pms * pt.w / 100;           // água que o solo tem na moldagem
-        pt.aguaAdic = pt.aguaTotal - pagua;        // parte que foi acrescentada
-        pt.pctAdic = pt.aguaAdic / pms * 100;
+      if (pmsk != null && pt.w != null) {
+        pt.aguaTotal = pmsk * pt.w / 100;          // água que o solo tem na moldagem
+        pt.aguaAdic = pt.aguaTotal - paguak;       // parte que foi acrescentada (pela umidade medida)
+        pt.pctAdic = pt.aguaAdic / pmsk * 100;
       }
-      if (pms != null && inc != null) pt.prev = (k - 1) * inc;
+      if (pmsk != null && inc != null) pt.prev = (k - 1) * inc;
       pontos.push(pt);
     }
 
@@ -67,6 +78,12 @@
       ${blocoCapsula(d, p + 'a', 'Cápsula 1', caps[p + 'a'])}
       ${blocoCapsula(d, p + 'b', 'Cápsula 2 (opcional)', caps[p + 'b'])}
       <div class="row g-2 mb-2">${calc('Umidade média (%)', pt ? f(pt.w) : '', 12)}</div>
+      <div class="row g-2 mb-2">
+        ${inp(p + '_pm', 'Peso do material (g)', d)}
+        ${calc('Água a colocar (g)', pt ? f(pt.aguaPrev) : '')}
+        ${inp(p + '_agua', 'Água colocada (g)', d)}
+        ${calc('Umidade esperada (%)', pt ? f(pt.wEsperada) : '')}
+      </div>
       <div class="row g-2">
         ${inp(p + '_cil', 'Cilindro nº', d, 6, 'txt')}${inp(p + '_pbu', 'Peso bruto úmido (g)', d)}
         ${inp(p + '_pc', 'Peso do cilindro (g)', d)}${inp(p + '_vol', 'Volume (cm³)', d)}
@@ -74,11 +91,13 @@
         ${calc('M. solo úmido (g/cm³)', pt ? f(pt.gu, 3) : '')}
         ${calc('M. solo seco (g/cm³)', pt ? f(pt.gd, 3) : '')}
         ${calc('Água total (g)', pt ? f(pt.aguaTotal) : '')}
-        ${calc('Água adicionada (g)', pt ? f(pt.aguaAdic) : '')}
-        ${calc('% adicionada', pt ? f(pt.pctAdic) : '')}
+        ${calc('Água adic. medida (g)', pt ? f(pt.aguaAdic) : '')}
+        ${calc('% adic. medida', pt ? f(pt.pctAdic) : '')}
         ${pt && pt.prev != null ? calc('% prevista (p/ ponto)', f(pt.prev), 12) : ''}
       </div>
-      ${k === 1 ? '<div class="form-text mt-2">Nos pontos 2 a 6, peso e volume do cilindro em branco repetem os do ponto 1.</div>' : ''}
+      <div class="form-text mt-2">Peso do material em branco usa o peso geral lá de cima. "Água a colocar" vem da % de água por ponto;
+        "Água colocada" é o que você realmente pôs. "Água adic. medida" é deduzida da umidade das cápsulas.</div>
+      ${k === 1 ? '<div class="form-text mt-1">Nos pontos 2 a 6, peso e volume do cilindro em branco repetem os do ponto 1.</div>' : ''}
     </div>`;
   }
 
