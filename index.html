@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#14181f">
+    <title>Ensaios</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2b705' stroke-width='2'%3E%3Crect x='3' y='3' width='18' height='18' rx='5' fill='%2314181f'/%3E%3Cpath d='M9 3v18M15 3v18M3 9h18M3 15h18' stroke-width='1.5'/%3E%3C/svg%3E">
+    <!-- as fontes são opcionais: sem internet o app usa as fontes do sistema -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="vendor/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+    <nav class="barra">
+        <span class="marca">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f2b705" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18" stroke-width="1.5"/></svg>
+            Ensaios
+        </span>
+        <!-- os links são criados pelo app.js a partir dos ensaios registrados -->
+    </nav>
+
+    <main id="app" class="container py-3"><noscript>Este site precisa de JavaScript.</noscript></main>
+
+    <div class="modal fade" id="modalExcluir" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body" id="modalTexto"></div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="confirmarExcluir">Excluir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="vendor/bootstrap.bundle.min.js"></script>
+    <script src="vendor/chart.umd.min.js"></script>
+    <script src="util.js"></script>
+    <script src="granulometria.js"></script>
+    <script src="compactacao.js"></script>
+    <script src="isc.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
